@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const ToDoApp());
+}
+
+class ToDoApp extends StatelessWidget {
+  const ToDoApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'To-Do List',
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: Colors.black,
+        primaryColor: Colors.blueAccent,
+      ),
+      home: const ToDoPage(),
+    );
+  }
+}
+
+class ToDoPage extends StatefulWidget {
+  const ToDoPage({super.key});
+
+  @override
+  State<ToDoPage> createState() => _ToDoPageState();
+}
+
+class _ToDoPageState extends State<ToDoPage> {
+  final TextEditingController _controller = TextEditingController();
+  final List<Map<String, dynamic>> _tasks = [];
+
+  void _addTask() {
+    if (_controller.text.trim().isEmpty) return;
+    setState(() {
+      _tasks.add({
+        'title': _controller.text,
+        'isDone': false,
+      });
+      _controller.clear();
+    });
+  }
+
+  void _toggleTask(int index) {
+    setState(() {
+      _tasks[index]['isDone'] = !_tasks[index]['isDone'];
+    });
+  }
+
+  void _deleteTask(int index) {
+    setState(() {
+      _tasks.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('To-Do List'),
+        centerTitle: true,
+        backgroundColor: Colors.blueAccent,
+      ),
+      body: Column(
+        children: [
+          // Görev ekleme alanı
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    decoration: const InputDecoration(
+                      hintText: 'Yeni görev ekle...',
+                      filled: true,
+                      fillColor: Colors.white12,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: _addTask,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueAccent,
+                    padding: const EdgeInsets.all(16),
+                    shape: const CircleBorder(),
+                  ),
+                  child: const Icon(Icons.add, size: 28),
+                ),
+              ],
+            ),
+          ),
+
+          // Görev listesi
+          Expanded(
+            child: _tasks.isEmpty
+                ? const Center(
+                    child: Text(
+                      'Henüz görev eklenmedi.',
+                      style: TextStyle(color: Colors.white54, fontSize: 18),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _tasks.length,
+                    itemBuilder: (context, index) {
+                      final task = _tasks[index];
+                      return Card(
+                        color: Colors.grey[900],
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        child: ListTile(
+                          leading: Checkbox(
+                            value: task['isDone'],
+                            onChanged: (val) => _toggleTask(index),
+                            activeColor: Colors.blueAccent,
+                          ),
+                          title: Text(
+                            task['title'],
+                            style: TextStyle(
+                              decoration: task['isDone']
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                              color: task['isDone']
+                                  ? Colors.white54
+                                  : Colors.white,
+                              fontSize: 18,
+                            ),
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.redAccent),
+                            onPressed: () => _deleteTask(index),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
